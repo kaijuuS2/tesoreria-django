@@ -1,0 +1,109 @@
+{% load mathfilters %} 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% include "core/base_styles.html" %}
+    <title>Ficha de {{ persona.nombre }}</title>
+</head>
+<body>
+
+<h1>Sistema de Tesorería</h1>
+
+<div class="card">
+    <h2>Ficha de {{ persona.nombre }}</h2>
+    <p><strong>Estado:</strong> <span class="{% if persona.estado == 'Activo' %}green{% else %}red{% endif %}">{{ persona.estado }}</span></p>
+    <p><strong>Cuota mensual base:</strong> G. {{ persona.cuota_base|floatformat:0 }}</p>
+
+    <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
+
+    <h3>RESUMEN:</h3>
+    <p><strong>Total pagado:</strong> G. {{ total_pagado|floatformat:0 }}</p>
+    <p><strong>Deuda acumulada:</strong> <span class="{{ estado_deuda_visual }}">G. {{ deuda_acumulada|floatformat:0 }}</span></p>
+    
+    {% with ultimo_pago=historial_pagos.first %}
+        <p><strong>Último pago:</strong> 
+            {% if ultimo_pago %}
+                {{ ultimo_pago.fecha_pago|date:"d/m/Y" }}
+            {% else %}
+                N/A
+            {% endif %}
+        </p>
+    {% endwith %}
+    
+    {% if deuda_acumulada > 0 %}
+        <p><strong>Meses adeudados:</strong> {{ detalle_deuda.count }}</p>
+        <p><strong>Motivo resumido:</strong> {{ motivo_deuda }}</p>
+    {% endif %}
+
+
+    {% if detalle_deuda %}
+    <h3 style="margin-top: 20px;">DETALLE DE DEUDA (Conceptos pendientes)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Periodo</th>
+                <th>Monto Pendiente</th>
+                <th>Motivo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for concepto in detalle_deuda %}
+            <tr>
+                <td>{{ concepto.periodo_mes|date:"M Y" }}</td>
+                <td class="red">G. {{ concepto.monto_esperado|sub:concepto.monto_abonado|floatformat:0 }}</td>
+                <td>{{ concepto.get_motivo_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <h3 style="margin-top: 20px;">HISTORIAL DE PAGOS</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Concepto Pagado</th>
+                <th>Mes Cubierto</th>
+                <th>Monto</th>
+                <th>Método</th>
+                <th>Comprobante</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pago in historial_pagos %}
+            <tr>
+                <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+                <td>
+                    {% if pago.deuda_principal_cubierta %}
+                        {{ pago.deuda_principal_cubierta.get_motivo_display }} ({{ pago.deuda_principal_cubierta.periodo_mes|date:"M Y" }})
+                    {% else %}
+                        Pago General / Sin Referencia Específica
+                    {% endif %}
+                </td>
+                <td>{{ pago.mes_cubierto|date:"M Y" }}</td>
+                <td>G. {{ pago.monto|floatformat:0 }}</td>
+                <td>{{ pago.get_metodo_display }}</td>
+                <td>
+                    {% if pago.comprobante %}
+                        <a href="{{ pago.comprobante.url }}" target="_blank">📎 Ver</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No hay pagos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+    <a href="{% url 'registrar_pago' pk=persona.pk %}" class="btn">Registrar pago</a>
+    <a href="{% url 'lista_general' %}" class="btn btn-secondary">Volver al listado</a>
+</div>
+
+</body>
+</html>

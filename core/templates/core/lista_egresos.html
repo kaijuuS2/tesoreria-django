@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% include "core/base_styles.html" %}
+    <title>TESORERÍA – LISTA DE EGRESOS</title>
+</head>
+<body>
+
+<h1>Registro de Egresos (Gastos)</h1>
+
+<div class="card">
+    <h2>Total Egresos Registrados: G. {{ total_egresos|floatformat:0 }}</h2>
+    <a href="{% url 'registrar_egreso' %}" class="btn">➕ Registrar Nuevo Egreso</a>
+    <a href="{% url 'lista_general' %}" class="btn btn-secondary">← Volver a Ingresos</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th>Monto</th>
+                <th>Comprobante</th>
+                <th>Observación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for egreso in egresos %}
+            <tr>
+                <td>{{ egreso.fecha|date:"d/m/Y" }}</td>
+                <td>{{ egreso.concepto.nombre }}</td>
+                <td class="red">G. {{ egreso.monto|floatformat:0 }}</td>
+                <td>
+                    {% if egreso.comprobante %}
+                        <a href="{{ egreso.comprobante.url }}" target="_blank">📎 Ver</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ egreso.observacion|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No hay egresos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% include "core/base_styles.html" %}
+    <title>TESORERÍA – BALANCE GENERAL</title>
+</head>
+<body>
+
+<h1>Sistema de Tesorería</h1>
+
+<div class="card" style="max-width: 800px; margin: 20px auto;">
+    <h2>📊 Resumen Financiero Global</h2>
+    <hr>
+
+    <div class="summary-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="summary-box box-green">
+            <h4>Total Ingresos Recibidos</h4>
+            <p>G. {{ total_ingresos|floatformat:0 }}</p>
+        </div>
+        <div class="summary-box box-red">
+            <h4>Total Egresos (Gastos)</h4>
+            <p>G. {{ total_egresos|floatformat:0 }}</p>
+        </div>
+        
+        <div class="summary-box {% if saldo_disponible >= 0 %}box-blue{% else %}box-red{% endif %}">
+            <h4>Saldo Disponible</h4>
+            <p>G. {{ saldo_disponible|floatformat:0 }}</p>
+        </div>
+    </div>
+    
+    <hr>
+    
+    <h3>Acciones y Navegación</h3>
+    <div style="display: flex; gap: 15px; margin-top: 15px;">
+        <a href="{% url 'lista_general' %}" class="btn">👥 Ver Listado de Deudores (Ingresos)</a>
+        <a href="{% url 'lista_egresos' %}" class="btn" style="background-color: #ff5733; color: white;">💸 Ver Egresos y Registrar</a>
+    </div>
+
+</div>
+
+</body>
+</html>

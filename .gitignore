@@ -1,0 +1,16 @@
+# Archivos generados por Python/Django
+__pycache__/
+*.pyc
+*.log
+*.sqlite3 # Base de datos local
+/db.sqlite3
+/media/ # Archivos subidos (comprobantes, etc.)
+/venv/ # Entorno virtual
+/env/ # Otro nombre común para el entorno virtual
+
+# Archivos generados por VS Code
+.vscode/
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db

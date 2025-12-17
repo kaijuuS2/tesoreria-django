@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% include "core/base_styles.html" %}
+    <title>TESORERÍA – LISTADO GENERAL</title>
+</head>
+<body>
+
+<h1>Sistema de Tesorería</h1>
+
+<div class="summary-grid">
+    <div class="summary-box box-blue">
+        <h4>Total Personas Registradas</h4>
+        <p>{{ total_personas }}</p>
+    </div>
+    <div class="summary-box box-red">
+        <h4>Deuda Acumulada Total</h4>
+        <p>${{ total_deuda_global|floatformat:0 }}</p>
+    </div>
+    <div class="summary-box box-green">
+        <h4>Total Pagado (Histórico)</h4>
+        <p>${{ total_pagado_global|floatformat:0 }}</p>
+    </div>
+    <div class="summary-box box-red">
+        <h4>Personas Deudoras</h4>
+        <p>{{ total_deudores }}</p>
+    </div>
+</div>
+
+
+<div class="card">
+    <h2>Listado General
+        {% if filtro_activo == 'deudores' %}
+            (Solo Deudores)
+        {% endif %}
+    </h2>
+    
+    <div style="margin-bottom: 15px;">
+        <a href="{% url 'lista_general' %}" 
+           class="btn {% if not filtro_activo %}btn-secondary{% endif %}" 
+           style="background: #333;">Todas</a>
+        
+        <a href="{% url 'lista_general' %}?filtro=deudores" 
+           class="btn {% if filtro_activo == 'deudores' %}btn-secondary{% endif %}" 
+           style="background: red;">Solo Deudores</a>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th>Cuota Base</th>
+                <th>Deuda</th>
+                <th>Último pago</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in listado %}
+            <tr>
+                <td>{{ item.persona.nombre }}</td>
+                <td class="{% if item.persona.estado == 'Activo' %}green{% else %}red{% endif %}">{{ item.persona.estado }}</td>
+                <td>{{ item.persona.cuota_base|floatformat:0 }}</td>
+                <td class="{{ item.estado_visual }}">{{ item.deuda|floatformat:0 }}</td>
+                <td>{{ item.ultimo_pago|date:"d/m/Y"|default:"N/A" }}</td>
+                <td>
+                    <a href="{% url 'ficha_persona' pk=item.persona.pk %}" class="btn">Ver ficha</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No hay personas registradas o no hay deudores que coincidan con el filtro.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

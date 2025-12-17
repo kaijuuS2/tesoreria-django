@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% include "core/base_styles.html" %}
+    <title>Registrar Pago – {{ persona.nombre }}</title>
+</head>
+<body>
+
+<h1>Sistema de Tesorería</h1>
+
+<div class="card">
+    <h2>Registrar Pago para {{ persona.nombre }}</h2>
+    <hr>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %} 
+        
+        {% if form.deuda_a_pagar.field.queryset %}
+            <div class="form-group">
+                <label for="{{ form.deuda_a_pagar.id_for_label }}">{{ form.deuda_a_pagar.label }}</label>
+                {{ form.deuda_a_pagar }}
+                {% if form.deuda_a_pagar.errors %}
+                    <ul class="errorlist" style="color: red; list-style: none; padding: 0;">{% for error in form.deuda_a_pagar.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+        {% else %}
+             <p style="color: red; font-weight: bold;">⚠️ Alerta: Esta persona no tiene deudas pendientes registradas. Por favor, asegúrese de generar la deuda o crearla en el administrador.</p>
+             <hr>
+        {% endif %}
+        {% for field in form %}
+            {% if field.name != 'deuda_a_pagar' %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="errorlist" style="color: red; list-style: none; padding: 0;">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <br>
+        <button type="submit" class="btn">Confirmar Registro</button>
+        <a href="{% url 'ficha_persona' pk=persona.pk %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+</body>
+</html>
